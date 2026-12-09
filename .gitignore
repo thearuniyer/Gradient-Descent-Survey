@@ -1,0 +1,9 @@
+# raw dataset files (download instructions are in the README)
+data/*
+!data/.gitkeep
+
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+*.pyc
+results/run.log

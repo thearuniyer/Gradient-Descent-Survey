@@ -1,0 +1,6 @@
+numpy
+scikit-learn
+matplotlib
+# only needed for the notebook and the tests
+jupyter
+pytest
