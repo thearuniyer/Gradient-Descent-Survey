@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gradient Descent Survey</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Results page for a from-scratch NumPy neural network trained on Fashion-MNIST with six optimizers: gradient descent, Momentum, RMSProp, Adam, AdaGrad and AdaDelta. Interactive charts compare accuracy, learning speed, overfitting and training stability, plus an animated toy surface showing how each update rule moves. Machine learning optimizer comparison, loss curves, small multiples, heatmap.">
+<meta name="description" content="Six gradient-descent optimizers trained on the same small neural network with Fashion-MNIST: accuracy, learning speed, overfitting and stability compared side by side.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!--BODY-->
+<div id="app">
+  <header class="top">
+    <div class="wrap">
+      <div class="top-row">
+        <p class="kicker">Fashion-MNIST &middot; from-scratch NumPy network &middot; baseline run</p>
+        <button class="theme-btn" id="theme-btn" type="button">Dark mode</button>
+      </div>
+      <h1>Gradient Descent Survey</h1>
+      <p class="lede">Six optimizers train the same small neural network to recognise clothing. Here is how differently they behave: how accurate they end up, how fast they learn, how much they overfit and how steady the ride is.</p>
+      <dl class="facts">
+        <div><dt>Images</dt><dd>{{n_train}} train &middot; {{n_validation}} validation &middot; {{n_test}} test</dd></div>
+        <div><dt>Network</dt><dd>{{layers}} &middot; {{n_params}} weights</dd></div>
+        <div><dt>Training</dt><dd>{{iterations}} full-batch iterations</dd></div>
+        <div><dt>Learning rate</dt><dd>{{lr}} for every optimizer</dd></div>
+        <div><dt>Runs</dt><dd>One seed per optimizer</dd></div>
+      </dl>
+      <ul class="toc">
+        <li><a href="#accuracy">Accuracy</a></li>
+        <li><a href="#speed">Learning speed</a></li>
+        <li><a href="#overfit">Overfitting</a></li>
+        <li><a href="#stability">Stability</a></li>
+        <li><a href="#motion">Toy surface</a></li>
+        <li><a href="#rules">Update rules</a></li>
+        <li><a href="#caveats">Caveats</a></li>
+      </ul>
+      <p class="callout"><strong>Baseline results.</strong> The code was refactored for readability and the algorithms were left exactly as they were in the original notebook, including six known issues listed under <a href="#caveats">Caveats</a>. Read these charts as a starting point to improve on, not as a ranking of the optimizers.</p>
+    </div>
+  </header>
+
+  <div class="filters" role="region" aria-label="Choose which optimizers to show">
+    <div class="wrap filters-in">
+      <span class="filters-label" id="filters-label">Optimizers</span>
+      <span id="chips" role="group" aria-labelledby="filters-label" style="display:contents"></span>
+      <button class="linkbtn" id="chips-all" type="button" hidden>Show all</button>
+    </div>
+  </div>
+
+  <main class="wrap" id="main">
+    <section id="accuracy">
+      <h2>Which one classifies best?</h2>
+      <div class="prose">
+        <p>Test accuracy is measured on {{n_test}} images, so every figure carries a standard error of about &plusmn;{{se}} points. RMSProp, AdaGrad and AdaDelta finish within {{top3spread}} points of each other, about one standard error, so this run cannot rank them. Momentum is {{mom_gap}} points behind the best, Adam {{adam_gap}} points behind, and plain gradient descent ends at {{acc_test_NoMomentum}}, barely above the 10% you would get by guessing.</p>
+      </div>
+      <div data-card="accuracy"></div>
+    </section>
+
+    <section id="speed">
+      <h2>How fast does each one learn?</h2>
+      <div class="prose">
+        <p>Cross-entropy cost on a log scale, so every optimizer fits on one chart. RMSProp, AdaGrad and AdaDelta get below a training cost of 1.0 in fewer than 30 iterations, and Adam takes {{it1_Adam}}. Momentum stays close to the starting cost of 2.30 for about 100 iterations and needs {{it1_Momentum}} to get there. Plain gradient descent never does: its cost is {{cost_train_NoMomentum}} after {{iterations}} iterations.</p>
+        <p>Adam is the odd one out. Its cost jumps to {{peak_Adam}} within the first few iterations and has a second burst between iterations {{adam_burst_start}} and {{adam_burst_end}}. Hover the chart to read every optimizer at one iteration.</p>
+      </div>
+      <div data-card="curves"></div>
+      <div data-card="milestones"></div>
+    </section>
+
+    <section id="overfit">
+      <h2>Does it overfit?</h2>
+      <div class="prose">
+        <p>RMSProp, AdaDelta and AdaGrad fit the training images far better than images they have not seen: training accuracy {{trainmin}}&ndash;{{trainmax}}% against {{valmin}}&ndash;{{valmax}}% on the validation set. Their validation cost bottoms out between iteration {{best_it_AdaDelta}} and {{best_it_AdaGrad}} and then climbs while training cost keeps falling. Stopping at the dot would have caught it. Adam, Momentum and gradient descent have not fitted the training set as tightly, so their two curves stay close.</p>
+      </div>
+      <div data-card="overfit"></div>
+    </section>
+
+    <section id="stability">
+      <h2>How steady is training?</h2>
+      <div class="prose">
+        <p>Each cell covers 10 iterations and shows the biggest one-step rise in training cost inside it. Gradient descent, Momentum and AdaGrad are close to smooth. RMSProp and AdaDelta lurch upward all the time: in {{rms_bins20}} and {{ada_bins20}} of the 100 windows the cost rose by 20% or more in a single step. Adam has {{adam_bins20}} such windows, bunched into bursts with calmer stretches between them.</p>
+      </div>
+      <div data-card="stability"></div>
+    </section>
+
+    <section id="motion">
+      <h2>Watch them move</h2>
+      <div class="prose">
+        <p>A toy problem makes the differences visible: two parameters and a long, shallow valley, loss&nbsp;=&nbsp;&frac12;(0.15&middot;x&sup2;&nbsp;+&nbsp;3&middot;y&sup2;), starting at (&minus;8,&nbsp;2). The update rules are the project's own, with fresh state and no learning-rate decay, and each optimizer gets a learning rate that suits it. This is an illustration, not the Fashion-MNIST loss surface. AdaDelta as implemented in the project is RMSProp with a different epsilon, so it retraces RMSProp's path almost exactly.</p>
+        <p>At the default learning rates, gradient descent and AdaGrad head for the valley floor and never cross it. Momentum and Adam build up speed, overshoot and swing back. RMSProp and AdaDelta cross the floor on most steps and keep chattering around the minimum, much like the jitter in their real cost curves. Press Play or drag the step slider to follow them. Raise the learning rate to push them harder: at &times;3 plain gradient descent blows up, while RMSProp and AdaDelta settle into a wider chatter.</p>
+      </div>
+      <div data-card="toy"></div>
+    </section>
+
+    <section id="rules">
+      <h2>The six update rules</h2>
+      <div class="prose">
+        <p>g is the gradient, &eta; the learning rate, &theta; a parameter. These are the rules as written in the project, with the settings used for the run above.</p>
+      </div>
+      <div class="card"><div class="table-wrap" id="rules-table"></div></div>
+    </section>
+
+    <section id="caveats">
+      <h2>Caveats and known issues</h2>
+      <div class="prose">
+        <p>The refactor preserves the original behaviour exactly, checked bit for bit against the original notebook. These issues are therefore still present and are scheduled for the next iteration.</p>
+      </div>
+      <ol class="issues">
+        <li><b>Adam bias terms.</b> The bias second-moment update is stored under the wrong key, so it never changes after the first iteration. This may explain Adam's instability; that has not been tested yet.</li>
+        <li><b>Shared optimizer state.</b> One state dictionary is shared across all six runs. Momentum inherits RMSProp's accumulators and AdaDelta inherits AdaGrad's.</li>
+        <li><b>Compounding decay.</b> Plain gradient descent applies its learning-rate decay to the already decayed rate, so the rate has fallen to {{lr_end_gd}} by the end instead of staying near {{lr}}.</li>
+        <li><b>AdaDelta is RMSProp.</b> It has no running average of squared updates and still uses a learning rate.</li>
+        <li><b>One decay setting, six meanings.</b> <code>decay_rate</code> means something different for each optimizer and is ignored by most.</li>
+        <li><b>Smaller items.</b> The ReLU derivative uses &lt;&nbsp;0, <code>log(0)</code> is not guarded, and every optimizer uses the same learning rate, which favours the adaptive ones.</li>
+      </ol>
+      <div class="prose">
+        <p>Beyond the code: each optimizer was run once, so differences of a point or two are noise. Only 5,000 training images are used, and the test set has {{n_test}} images. The <a href="https://github.com/thearuniyer/Gradient-Descent-Survey">repository roadmap</a> covers the fixes, per-optimizer learning-rate tuning and multi-seed runs.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Charts are generated from <code>results/results.json</code> in the <a href="https://github.com/thearuniyer/Gradient-Descent-Survey">Gradient-Descent-Survey</a> repository (baseline run). Dataset: <a href="https://github.com/zalandoresearch/fashion-mnist">Fashion-MNIST</a> by Zalando Research.</p>
+      <p>Colours are a fixed palette checked for colour-blind separation. Light-mode orange, aqua, yellow and magenta are low contrast on white, so every chart has a table view.</p>
+    </div>
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<!--/BODY-->
+<script src="data/results.js"></script>
+<script src="assets/lib.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

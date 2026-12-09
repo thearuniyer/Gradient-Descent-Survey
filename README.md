@@ -13,6 +13,10 @@ AdaGrad and AdaDelta.
 > [Known issues](#known-issues-fixed-in-the-next-iteration)) are still present, so treat the numbers as a
 > *baseline to improve on*, not as a verdict on the optimizers. See [ROADMAP.md](ROADMAP.md).
 
+**Results website:** [`docs/`](docs/index.html) is a static, dependency-free site with interactive charts that compare how
+each optimizer behaves (accuracy with error bars, cost curves, speed to reach a cost, train-vs-validation panels, a stability
+heatmap and an animated toy-surface demo). To publish it, enable GitHub Pages for the `main` branch and the `/docs` folder.
+
 ## Contents
 
 1. [The problem and the data](#the-problem-and-the-data)
@@ -152,6 +156,8 @@ optimizer_survey/        the library
 run_experiment.py        command-line entry point
 make_plots.py            redraw the plots from results.json
 download_data.py         fetch Fashion-MNIST into data/
+build_site.py            turn results/results.json into docs/data/ for the website
+docs/                    static results website (open docs/index.html, or serve with GitHub Pages)
 notebooks/optimizer_comparison.ipynb   short walkthrough that loads and plots the results
 tests/                   checks the refactor against the original notebook
 legacy/Final_Code_Arun.ipynb           the original notebook, untouched
@@ -168,6 +174,8 @@ python run_experiment.py --quick         # fast smoke test on a tiny subset
 python run_experiment.py                 # full baseline, ~40 minutes on 2 cores
 python -m pytest tests                   # confirm the code matches the original notebook
 jupyter notebook notebooks/optimizer_comparison.ipynb
+python build_site.py                     # refresh docs/data after a new run
+python -m http.server -d docs            # preview the website at http://localhost:8000
 ```
 
 `legacy/Final_Code_Arun.ipynb` read the data from `./data/` as well. It was written for MNIST digits, and the same file names are
